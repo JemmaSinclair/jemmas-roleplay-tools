@@ -5,6 +5,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
 import live.irisyle.roleplaytools.RoleplayToolsConstants;
+import live.irisyle.roleplaytools.config.ConfigManager;
+import live.irisyle.roleplaytools.network.ModNetworking;
 import live.irisyle.roleplaytools.platform.PlatformBridge;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -14,7 +16,7 @@ import net.minecraft.network.chat.Component;
  * Registers chat commands for Jemma's Roleplay Tools.
  *
  * <p>Provides {@code /roleplaytools} (and short alias {@code /jrt}) as the root command tree for
- * future roleplay tools and diagnostics.
+ * diagnostics and configuration reloading.
  */
 public final class ModCommands {
 
@@ -37,7 +39,11 @@ public final class ModCommands {
         return Commands.literal(literal)
                 .then(
                         Commands.literal("info")
-                                .executes(context -> showInfo(context.getSource())));
+                                .executes(context -> showInfo(context.getSource())))
+                .then(
+                        Commands.literal("reload")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(context -> reloadConfig(context.getSource())));
     }
 
     private static int showInfo(CommandSourceStack source) {
@@ -52,6 +58,20 @@ public final class ModCommands {
                                 platform,
                                 environment),
                 false);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int reloadConfig(CommandSourceStack source) {
+        ConfigManager.reload();
+        if (source.getServer() != null) {
+            ModNetworking.syncAllToEveryone(source.getServer());
+        }
+        source.sendSuccess(
+                () ->
+                        Component.translatable(
+                                RoleplayToolsConstants.translationKey("command", "reload"),
+                                RoleplayToolsConstants.MOD_NAME),
+                true);
         return Command.SINGLE_SUCCESS;
     }
 }
