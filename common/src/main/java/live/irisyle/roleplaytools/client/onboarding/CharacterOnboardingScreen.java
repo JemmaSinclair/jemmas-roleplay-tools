@@ -33,6 +33,7 @@ public final class CharacterOnboardingScreen extends Screen {
     private static final int LINE_HEIGHT = 11;
 
     private final ShowOnboardingPopupPayload data;
+    private final Screen previewReturnScreen;
     private final List<DisplayLine> scrollLines = new ArrayList<>();
 
     private EditBox nameInput;
@@ -49,9 +50,19 @@ public final class CharacterOnboardingScreen extends Screen {
     private int maxScroll;
 
     public CharacterOnboardingScreen(ShowOnboardingPopupPayload data) {
+        this(data, null);
+    }
+
+    /** Creates an interactive preview of the onboarding popup that returns to {@code returnScreen}. */
+    public CharacterOnboardingScreen(ShowOnboardingPopupPayload data, Screen returnScreen) {
         super(Component.literal("Welcome to " + data.serverName()));
         this.data = data;
+        this.previewReturnScreen = returnScreen;
         this.errorMessage = data.errorMessage() == null ? "" : data.errorMessage();
+    }
+
+    private boolean isPreviewMode() {
+        return this.previewReturnScreen != null;
     }
 
     @Override
@@ -107,15 +118,28 @@ public final class CharacterOnboardingScreen extends Screen {
 
         this.addRenderableWidget(
                 Button.builder(
-                                Component.literal("Disconnect").withStyle(ChatFormatting.RED),
-                                button -> disconnectFromServer())
+                                isPreviewMode()
+                                        ? Component.literal("Close Preview")
+                                                .withStyle(ChatFormatting.YELLOW)
+                                        : Component.literal("Disconnect")
+                                                .withStyle(ChatFormatting.RED),
+                                button -> {
+                                    if (isPreviewMode()) {
+                                        this.onClose();
+                                    } else {
+                                        disconnectFromServer();
+                                    }
+                                })
                         .bounds(rowStartX, buttonsY, disconnectW, 20)
                         .build());
 
         this.confirmButton =
                 this.addRenderableWidget(
                         Button.builder(
-                                        Component.literal("Confirm Name")
+                                        Component.literal(
+                                                        isPreviewMode()
+                                                                ? "Test Name"
+                                                                : "Confirm Name")
                                                 .withStyle(ChatFormatting.GREEN),
                                         button -> submitName())
                                 .bounds(rowStartX + disconnectW + gap, buttonsY, confirmW, 20)
@@ -170,6 +194,12 @@ public final class CharacterOnboardingScreen extends Screen {
             return;
         }
 
+        if (isPreviewMode()) {
+            this.errorMessage = "";
+            this.onClose();
+            return;
+        }
+
         this.confirmButton.active = false;
         NetworkManager.sendToServer(new SubmitCharacterNamePayload(result.normalizedName()));
     }
@@ -200,8 +230,15 @@ public final class CharacterOnboardingScreen extends Screen {
 
     @Override
     public boolean shouldCloseOnEsc() {
-        // Forced popup: players must choose a character name or disconnect.
-        return false;
+        // Forced popup on live servers; Esc closes when previewing from the config menu.
+        return isPreviewMode();
+    }
+
+    @Override
+    public void onClose() {
+        if (isPreviewMode() && this.minecraft != null) {
+            this.minecraft.setScreen(this.previewReturnScreen);
+        }
     }
 
     @Override
