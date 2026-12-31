@@ -86,20 +86,26 @@ public final class RoleplayChatCommands {
             return 0;
         }
 
-        String displayName = ChatRouter.resolveSpeakerName(server, player, config);
+        String trueName = ChatRouter.resolveSpeakerName(server, player, config);
         String username = player.getGameProfile().getName();
 
-        Component formatted =
-                ChatFormatter.formatTemplate(
-                        config.commands.meFormat,
-                        Map.of(
-                                "name", displayName,
-                                "username", username,
-                                "action", action,
-                                "message", action));
-
-        ChatRouter.deliverMessage(
-                server, player, formatted, config.commands.meUseLocalRadius, config.commands.meRadius);
+        ChatRouter.deliverPersonalizedMessage(
+                server,
+                player,
+                config.commands.meUseLocalRadius,
+                config.commands.meRadius,
+                "* " + trueName + " " + action,
+                recipient -> {
+                    String visibleName =
+                            ChatRouter.resolveVisibleSpeakerName(server, player, recipient, config);
+                    return ChatFormatter.formatTemplate(
+                            config.commands.meFormat,
+                            Map.of(
+                                    "name", visibleName,
+                                    "username", username,
+                                    "action", action,
+                                    "message", action));
+                });
         return Command.SINGLE_SUCCESS;
     }
 
@@ -124,20 +130,26 @@ public final class RoleplayChatCommands {
             return 0;
         }
 
-        String displayName = ChatRouter.resolveSpeakerName(server, player, config);
+        String trueName = ChatRouter.resolveSpeakerName(server, player, config);
         String username = player.getGameProfile().getName();
-
-        Component formatted =
-                ChatFormatter.formatTemplate(
-                        config.commands.oocFormat,
-                        Map.of(
-                                "name", displayName,
-                                "username", username,
-                                "message", message));
-
         boolean localOnly = !config.commands.oocGlobal;
-        ChatRouter.deliverMessage(
-                server, player, formatted, localOnly, config.commands.oocLocalRadius);
+
+        ChatRouter.deliverPersonalizedMessage(
+                server,
+                player,
+                localOnly,
+                config.commands.oocLocalRadius,
+                "[OOC] " + trueName + " (" + username + "): " + message,
+                recipient -> {
+                    String visibleName =
+                            ChatRouter.resolveVisibleSpeakerName(server, player, recipient, config);
+                    return ChatFormatter.formatTemplate(
+                            config.commands.oocFormat,
+                            Map.of(
+                                    "name", visibleName,
+                                    "username", username,
+                                    "message", message));
+                });
         return Command.SINGLE_SUCCESS;
     }
 }

@@ -2,6 +2,7 @@ package live.irisyle.roleplaytools;
 
 import live.irisyle.roleplaytools.chat.ChatRouter;
 import live.irisyle.roleplaytools.command.CharacterCommands;
+import live.irisyle.roleplaytools.command.MeetCommands;
 import live.irisyle.roleplaytools.command.ModCommands;
 import live.irisyle.roleplaytools.command.RoleplayChatCommands;
 import live.irisyle.roleplaytools.config.ConfigManager;
@@ -38,6 +39,7 @@ public final class RoleplayTools {
 
         ModCommands.register();
         CharacterCommands.register();
+        MeetCommands.register();
         RoleplayChatCommands.register();
     }
 }

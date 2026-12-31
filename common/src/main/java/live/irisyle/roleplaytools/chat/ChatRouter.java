@@ -3,6 +3,8 @@ package live.irisyle.roleplaytools.chat;
 import dev.architectury.event.EventResult;
 import dev.architectury.event.events.common.ChatEvent;
 import java.util.Map;
+import java.util.function.Function;
+import live.irisyle.roleplaytools.RoleplayEnvironment;
 import live.irisyle.roleplaytools.RoleplayToolsConstants;
 import live.irisyle.roleplaytools.character.CharacterProfileStore;
 import live.irisyle.roleplaytools.config.ConfigManager;
@@ -12,8 +14,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Intercepts player chat messages to apply configurable formatting, character names, and optional
- * server-enforced local proximity chat.
+ * Intercepts player chat messages to apply configurable formatting, character names (including
+ * per-recipient Anonymous Character masking), and optional server-enforced local proximity chat.
  */
 public final class ChatRouter {
 
@@ -37,31 +39,39 @@ public final class ChatRouter {
         }
 
         MinecraftServer server = sender.getServer();
-        if (!live.irisyle.roleplaytools.RoleplayEnvironment.isMultiplayerActive(server)) {
+        if (!RoleplayEnvironment.isMultiplayerActive(server)) {
             return EventResult.pass();
         }
 
-        String displayName = resolveSpeakerName(server, sender, config);
         String username = sender.getGameProfile().getName();
         String messageText = rawMessage.getString();
-
         boolean local = config.chat.enforceLocalChat;
         String template = local ? config.chat.localChatFormat : config.chat.globalChatFormat;
 
-        Component formatted =
-                ChatFormatter.formatTemplate(
-                        template,
-                        Map.of(
-                                "name", displayName,
-                                "username", username,
-                                "message", messageText));
+        String speakerTrueName = resolveSpeakerName(server, sender, config);
+        String logSummary = speakerTrueName + ": " + messageText;
 
-        deliverMessage(server, sender, formatted, local, config.chat.localChatRadius);
+        deliverPersonalizedMessage(
+                server,
+                sender,
+                local,
+                config.chat.localChatRadius,
+                logSummary,
+                recipient -> {
+                    String visibleName =
+                            resolveVisibleSpeakerName(server, sender, recipient, config);
+                    return ChatFormatter.formatTemplate(
+                            template,
+                            Map.of(
+                                    "name", visibleName,
+                                    "username", username,
+                                    "message", messageText));
+                });
 
         return EventResult.interruptFalse();
     }
 
-    /** Resolves the speaker's effective chat name (character name when enabled, else username). */
+    /** Resolves the speaker's true effective chat name (character name when enabled, else username). */
     public static String resolveSpeakerName(
             MinecraftServer server, ServerPlayer sender, RoleplayToolsConfig config) {
         boolean useCharacterName = config.character.enabled && config.character.showInChat;
@@ -69,27 +79,46 @@ public final class ChatRouter {
     }
 
     /**
-     * Delivers a formatted chat component either globally or to players within {@code radius}
-     * blocks of {@code sender} in the same dimension, and logs it to the server console.
+     * Resolves the speaker's name as seen by {@code recipient}. Returns the configured anonymous
+     * placeholder (e.g. {@code ???}) when Anonymous Characters are enabled and {@code recipient}
+     * has not yet met {@code sender}.
      */
-    public static void deliverMessage(
+    public static String resolveVisibleSpeakerName(
             MinecraftServer server,
             ServerPlayer sender,
-            Component formatted,
+            ServerPlayer recipient,
+            RoleplayToolsConfig config) {
+        if (config.anonymous.enabled && recipient != null) {
+            CharacterProfileStore store = CharacterProfileStore.get(server);
+            if (!store.knowsPlayer(recipient.getUUID(), sender.getUUID())) {
+                return config.anonymous.unknownDisplayName;
+            }
+        }
+        return resolveSpeakerName(server, sender, config);
+    }
+
+    /**
+     * Delivers a recipient-personalized chat component either globally or to players within {@code
+     * radius} blocks of {@code sender} in the same dimension, and logs a summary to the console.
+     */
+    public static void deliverPersonalizedMessage(
+            MinecraftServer server,
+            ServerPlayer sender,
             boolean localOnly,
-            double radius) {
+            double radius,
+            String logSummary,
+            Function<ServerPlayer, Component> messageForRecipient) {
         RoleplayToolsConstants.LOGGER.info(
-                "[{}] {}", localOnly ? "Local" : "Global", formatted.getString());
+                "[{}] {}", localOnly ? "Local" : "Global", logSummary);
 
         if (!localOnly) {
             for (ServerPlayer recipient : server.getPlayerList().getPlayers()) {
-                recipient.sendSystemMessage(formatted);
+                recipient.sendSystemMessage(messageForRecipient.apply(recipient));
             }
             return;
         }
 
         double maxDistanceSquared = radius * radius;
-
         for (ServerPlayer recipient : server.getPlayerList().getPlayers()) {
             boolean isSender = recipient.getUUID().equals(sender.getUUID());
             boolean inRange =
@@ -98,7 +127,7 @@ public final class ChatRouter {
                             && recipient.distanceToSqr(sender) <= maxDistanceSquared;
 
             if (isSender || inRange) {
-                recipient.sendSystemMessage(formatted);
+                recipient.sendSystemMessage(messageForRecipient.apply(recipient));
             }
         }
     }
