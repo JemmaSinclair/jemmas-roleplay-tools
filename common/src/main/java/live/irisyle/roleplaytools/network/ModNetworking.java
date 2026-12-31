@@ -2,6 +2,8 @@ package live.irisyle.roleplaytools.network;
 
 import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.networking.NetworkManager;
+import dev.architectury.platform.Platform;
+import dev.architectury.utils.Env;
 import java.util.Map;
 import java.util.UUID;
 import live.irisyle.roleplaytools.character.CharacterProfileStore;
@@ -20,10 +22,15 @@ public final class ModNetworking {
         // Utility class
     }
 
-    /** Registers S2C payload types on common startup. */
+    /**
+     * Registers S2C payload types on dedicated servers. On physical clients, {@link
+     * #registerClient()} registers both the payload type and receiver in one call.
+     */
     public static void registerCommon() {
-        NetworkManager.registerS2CPayloadType(
-                CharacterNameSyncPayload.TYPE, CharacterNameSyncPayload.STREAM_CODEC);
+        if (Platform.getEnvironment() == Env.SERVER) {
+            NetworkManager.registerS2CPayloadType(
+                    CharacterNameSyncPayload.TYPE, CharacterNameSyncPayload.STREAM_CODEC);
+        }
     }
 
     /** Registers client-side S2C receivers and disconnect cleanup. */
