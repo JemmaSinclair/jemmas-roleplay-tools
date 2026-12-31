@@ -24,7 +24,7 @@ A public multi-loader Minecraft roleplay utility mod by **JemmaSinclair**, desig
 - `/character set <player> <name>` *(OP level 2)* — Set another player's character name.
 - `/me <action>` — Perform an in-character action (toggleable, configurable format & radius).
 - `/ooc <message>` — Speak Out Of Character (toggleable, global by default or local radius).
-- `/roleplaytools info` (alias `/jrt info`) — Show active loader and multiplayer/singleplayer status.
+- `/roleplaytools version` (alias `/jrt version`) — Display the installed mod version and check GitHub Releases for updates.
 - `/roleplaytools config` (alias `/jrt config`) *(OP level 2)* — Open the full 4-tab in-game server configuration editor.
 - `/roleplaytools reload` (alias `/jrt reload`) *(OP level 2)* — Reload config from disk and resync nameplates.
 

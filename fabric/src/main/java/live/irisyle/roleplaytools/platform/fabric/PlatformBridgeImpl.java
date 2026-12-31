@@ -1,6 +1,7 @@
 package live.irisyle.roleplaytools.platform.fabric;
 
 import java.nio.file.Path;
+import live.irisyle.roleplaytools.RoleplayToolsConstants;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -29,5 +30,12 @@ public final class PlatformBridgeImpl {
 
     public static Path getConfigDirectory() {
         return FabricLoader.getInstance().getConfigDir();
+    }
+
+    public static String getModVersion() {
+        return FabricLoader.getInstance()
+                .getModContainer(RoleplayToolsConstants.MOD_ID)
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
     }
 }

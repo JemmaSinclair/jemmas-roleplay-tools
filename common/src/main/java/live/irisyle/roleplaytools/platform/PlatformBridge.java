@@ -47,4 +47,10 @@ public final class PlatformBridge {
     public static Path getConfigDirectory() {
         throw new AssertionError("Implemented by platform module");
     }
+
+    /** Returns the installed version string of Jemma's Roleplay Tools. */
+    @ExpectPlatform
+    public static String getModVersion() {
+        throw new AssertionError("Implemented by platform module");
+    }
 }

@@ -9,16 +9,20 @@ import live.irisyle.roleplaytools.RoleplayToolsConstants;
 import live.irisyle.roleplaytools.config.ConfigManager;
 import live.irisyle.roleplaytools.network.ModNetworking;
 import live.irisyle.roleplaytools.platform.PlatformBridge;
+import live.irisyle.roleplaytools.version.ModUpdateChecker;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Registers chat commands for Jemma's Roleplay Tools.
- *
- * <p>Provides {@code /roleplaytools} (and short alias {@code /jrt}) as the root command tree for
- * diagnostics and configuration reloading.
+ * Registers root utility commands for Jemma's Roleplay Tools ({@code /roleplaytools} / {@code
+ * /jrt}): {@code version}, {@code config}, and {@code reload}.
  */
 public final class ModCommands {
 
@@ -40,8 +44,8 @@ public final class ModCommands {
     private static LiteralArgumentBuilder<CommandSourceStack> buildRootCommand(String literal) {
         return Commands.literal(literal)
                 .then(
-                        Commands.literal("info")
-                                .executes(context -> showInfo(context.getSource())))
+                        Commands.literal("version")
+                                .executes(context -> showVersionAndCheckUpdate(context.getSource())))
                 .then(
                         Commands.literal("config")
                                 .requires(source -> source.hasPermission(2))
@@ -52,20 +56,74 @@ public final class ModCommands {
                                 .executes(context -> reloadConfig(context.getSource())));
     }
 
-    private static int showInfo(CommandSourceStack source) {
-        String platform = PlatformBridge.getPlatformName();
-        boolean active = RoleplayEnvironment.isMultiplayerActive(source.getServer());
-        String mode = active ? "multiplayer - active" : "singleplayer - dormant";
+    private static int showVersionAndCheckUpdate(CommandSourceStack source) {
+        String currentVersion = PlatformBridge.getModVersion();
+        MinecraftServer server = source.getServer();
 
         source.sendSuccess(
                 () ->
-                        Component.translatable(
-                                RoleplayToolsConstants.translationKey("command", "info"),
-                                RoleplayToolsConstants.MOD_NAME,
-                                platform,
-                                mode),
+                        Component.literal(RoleplayToolsConstants.MOD_NAME + " ")
+                                .withStyle(ChatFormatting.GOLD)
+                                .append(
+                                        Component.literal("v" + currentVersion)
+                                                .withStyle(ChatFormatting.WHITE))
+                                .append(
+                                        Component.literal(" — Checking for updates...")
+                                                .withStyle(ChatFormatting.GRAY)),
                 false);
+
+        ModUpdateChecker.checkAsync(currentVersion)
+                .thenAccept(
+                        result ->
+                                server.execute(
+                                        () -> sendUpdateResult(source, result)));
         return Command.SINGLE_SUCCESS;
+    }
+
+    private static void sendUpdateResult(
+            CommandSourceStack source, ModUpdateChecker.UpdateResult result) {
+        MutableComponent message =
+                switch (result.status()) {
+                    case UP_TO_DATE ->
+                            Component.literal("You are up to date! (v" + result.currentVersion() + ")")
+                                    .withStyle(ChatFormatting.GREEN);
+                    case UPDATE_AVAILABLE ->
+                            Component.literal(
+                                            "Update available: v" + result.latestVersion() + " ")
+                                    .withStyle(ChatFormatting.YELLOW)
+                                    .append(
+                                            Component.literal("[Download]")
+                                                    .withStyle(
+                                                            style ->
+                                                                    style.withColor(
+                                                                                    ChatFormatting
+                                                                                            .AQUA)
+                                                                            .withUnderlined(true)
+                                                                            .withClickEvent(
+                                                                                    new ClickEvent(
+                                                                                            ClickEvent
+                                                                                                    .Action
+                                                                                                    .OPEN_URL,
+                                                                                            result
+                                                                                                    .releaseUrl()))
+                                                                            .withHoverEvent(
+                                                                                    new HoverEvent(
+                                                                                            HoverEvent
+                                                                                                    .Action
+                                                                                                    .SHOW_TEXT,
+                                                                                            Component
+                                                                                                    .literal(
+                                                                                                            result
+                                                                                                                    .releaseUrl())))));
+                    case NO_RELEASES_YET ->
+                            Component.literal("No public releases published yet.")
+                                    .withStyle(ChatFormatting.GRAY);
+                    case ERROR ->
+                            Component.literal("Could not check for updates right now.")
+                                    .withStyle(ChatFormatting.GRAY);
+                };
+
+        source.sendSuccess(() -> message, false);
     }
 
     private static int openConfig(CommandSourceStack source) {
