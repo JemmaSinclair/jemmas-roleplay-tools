@@ -2,6 +2,7 @@ package live.irisyle.roleplaytools.onboarding;
 
 import dev.architectury.event.events.common.PlayerEvent;
 import java.util.Optional;
+import live.irisyle.roleplaytools.RoleplayEnvironment;
 import live.irisyle.roleplaytools.character.CharacterProfile;
 import live.irisyle.roleplaytools.character.CharacterProfileStore;
 import live.irisyle.roleplaytools.chat.ChatFormatter;
@@ -17,8 +18,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Handles player join events: syncs character nameplates and presents the configured server lore,
- * character-name prompt, and default command guide to new or unnamed players.
+ * Handles multiplayer player join events: syncs character nameplates and opens the forced character
+ * onboarding popup (alongside a chat summary) for unnamed players.
+ *
+ * <p>Does nothing in singleplayer worlds.
  */
 public final class PlayerOnboardingHandler {
 
@@ -35,7 +38,7 @@ public final class PlayerOnboardingHandler {
 
     private static void onPlayerJoin(ServerPlayer player) {
         MinecraftServer server = player.getServer();
-        if (server == null) {
+        if (!RoleplayEnvironment.isMultiplayerActive(server)) {
             return;
         }
 
@@ -50,8 +53,9 @@ public final class PlayerOnboardingHandler {
                     server, player.getUUID(), existingProfile.get().characterName());
         }
 
-        // 2. Show onboarding lore, character name prompt, and command guide when configured.
-        RoleplayToolsConfig.OnboardingConfig onboarding = ConfigManager.get().onboarding;
+        // 2. Show forced onboarding popup + chat lore/command guide when configured.
+        RoleplayToolsConfig config = ConfigManager.get();
+        RoleplayToolsConfig.OnboardingConfig onboarding = config.onboarding;
         if (!onboarding.enabled) {
             return;
         }
@@ -66,19 +70,21 @@ public final class PlayerOnboardingHandler {
             return;
         }
 
-        sendOnboardingPrompt(player, onboarding);
+        sendOnboardingChatSummary(player, onboarding);
+        if (config.character.enabled) {
+            ModNetworking.openOnboardingPopup(player, config, "");
+        }
         store.markOnboarded(player.getUUID());
     }
 
-    /** Sends the formatted welcome lore, character name prompt, and default command guide. */
-    public static void sendOnboardingPrompt(
+    /** Sends the formatted welcome lore, character name reminder, and default command guide. */
+    public static void sendOnboardingChatSummary(
             ServerPlayer player, RoleplayToolsConfig.OnboardingConfig onboarding) {
         player.sendSystemMessage(Component.literal(DIVIDER).withStyle(ChatFormatting.DARK_GRAY));
         player.sendSystemMessage(
                 Component.literal("Welcome to " + onboarding.serverName + "!")
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
 
-        // Server lore paragraphs
         if (!onboarding.serverLore.isEmpty()) {
             player.sendSystemMessage(Component.empty());
             for (String loreLine : onboarding.serverLore) {
@@ -86,16 +92,12 @@ public final class PlayerOnboardingHandler {
             }
         }
 
-        // Character name prompt + clear explanation of chat & overhead nameplate
         RoleplayToolsConfig.CharacterConfig characterCfg = ConfigManager.get().character;
         if (characterCfg.enabled) {
             player.sendSystemMessage(Component.empty());
             player.sendSystemMessage(
-                    Component.literal("Choose Your Character Name")
-                            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
-            player.sendSystemMessage(
                     Component.literal(
-                                    "Please set your character name. This is the name you will show up as in chat and above your head.")
+                                    "Please choose your character name. This is how you will show up in chat and above your head.")
                             .withStyle(ChatFormatting.GRAY));
 
             MutableComponent clickPrompt =
@@ -117,7 +119,6 @@ public final class PlayerOnboardingHandler {
             player.sendSystemMessage(clickPrompt);
         }
 
-        // Default command instructions (/me, /ooc, /character name)
         if (onboarding.showCommandGuide && !onboarding.commandGuideLines.isEmpty()) {
             player.sendSystemMessage(Component.empty());
             player.sendSystemMessage(
