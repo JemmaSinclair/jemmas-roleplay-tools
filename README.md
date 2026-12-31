@@ -11,13 +11,9 @@ A public multi-loader Minecraft roleplay utility mod by **JemmaSinclair**, desig
 
 ## Features
 
-- **Fully Toggleable JSON Configuration:** Human-readable `config/jemmas_roleplay_tools.json` with live reloading (`/jrt reload`).
-- **Broad Config Menu Support:**
-  - **Cloth Config** (Fabric & NeoForge) — full categorized GUI with tooltips and list editors when installed.
-  - **Mod Menu** (Fabric) — wired directly to open the config screen.
-  - **NeoForge Mods Screen / Configured / Catalogue** (NeoForge) — wired via `IConfigScreenFactory`.
-  - **Built-in Vanilla Fallback Screen** — works out of the box even with no config UI library installed.
-- **Join Onboarding & Server Lore:** Prompts players on join with configurable server lore, asks them to choose a character name (with a clickable command suggestion explaining it appears in chat and above their head), and displays default command instructions (`/me`, `/ooc`, `/character name`).
+- **Multiplayer-Only:** Intentionally remains dormant in singleplayer worlds so solo gameplay is never interrupted.
+- **100% In-Game Configuration:** Built-in 4-tab config editor (`Onboarding`, `Character`, `Chat`, `Commands`) for every toggle, text format, radius, and multi-line lore/guide list—plus `/jrt config` for OP admins to edit live server configuration directly in-game, alongside Cloth Config, Mod Menu (Fabric), and NeoForge Mods / Configured / Catalogue support.
+- **Forced Join Onboarding Popup:** Prompts players joining a multiplayer server with a modal screen showing configured server lore, a character name input (informing them it appears in chat and above their head), and default command instructions (`/me`, `/ooc`, `/character name`).
 - **Character Identity (Chat + Overhead Nameplates):** Persistent per-world character names synced to clients and displayed in chat and above players' heads.
 - **Configurable Chat & Local Chat Enforcement:** Enforce proximity-based local chat with configurable radius, customize local/global chat templates with `&` color codes and `{name}` / `{username}` / `{message}` placeholders, and use toggleable `/me` and `/ooc` commands.
 
@@ -28,7 +24,8 @@ A public multi-loader Minecraft roleplay utility mod by **JemmaSinclair**, desig
 - `/character set <player> <name>` *(OP level 2)* — Set another player's character name.
 - `/me <action>` — Perform an in-character action (toggleable, configurable format & radius).
 - `/ooc <message>` — Speak Out Of Character (toggleable, global by default or local radius).
-- `/roleplaytools info` (alias `/jrt info`) — Show active loader and environment.
+- `/roleplaytools info` (alias `/jrt info`) — Show active loader and multiplayer/singleplayer status.
+- `/roleplaytools config` (alias `/jrt config`) *(OP level 2)* — Open the full 4-tab in-game server configuration editor.
 - `/roleplaytools reload` (alias `/jrt reload`) *(OP level 2)* — Reload config from disk and resync nameplates.
 
 ## Project Structure
