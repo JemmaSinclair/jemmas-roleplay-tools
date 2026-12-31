@@ -556,16 +556,16 @@ public final class RoleplayConfigScreen extends Screen {
         y += 23;
 
         addRadiusSlider(
-                leftX, y, halfW, "/meet Radius", 4, 64, anon.meetRadius, v -> anon.meetRadius = v);
+                leftX, y + 6, halfW, "/meet Radius", 4, 64, anon.meetRadius, v -> anon.meetRadius = v);
         addTextField(
                 rightX,
-                y - 4,
+                y,
                 halfW,
                 "Unknown Tag Text",
                 anon.unknownDisplayName,
                 32,
                 v -> anon.unknownDisplayName = v);
-        y += 30;
+        y += 34;
 
         // Live Nameplate Preview Card
         previewCards.add(
