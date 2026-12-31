@@ -105,7 +105,8 @@ build:
   artifacts:
     name: "jemmas-roleplay-tools-$CI_COMMIT_REF_SLUG"
     paths:
-      - build/libs/*.jar
+      - fabric/build/libs/*.jar
+      - neoforge/build/libs/*.jar
     expire_in: 30 days
 
 unit-test:
@@ -122,7 +123,7 @@ unit-test:
   artifacts:
     when: always
     reports:
-      junit: build/test-results/test/**/*.xml
+      junit: "**/build/test-results/test/**/*.xml"
     expire_in: 14 days
 
 mirror-github:
