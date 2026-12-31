@@ -7,17 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.1] - 2026-12-31
+
 ### Added
 
-- MIT license, `.editorconfig`, and `.gitattributes` conventions.
-- Architectury multi-loader Gradle workspace targeting Fabric and NeoForge on Minecraft 1.21.1 (Java 21).
-- Refactored `common` mod foundation with `RoleplayToolsConstants`, `PlatformBridge` (`@ExpectPlatform`), `ModRegistries`, `ModCommands`, and client/common entrypoint separation.
-- Toggleable human-readable JSON configuration (`config/jemmas_roleplay_tools.json`) with `/jrt reload` and live OP in-game server editing via `/jrt config`.
-- Full 4-tab built-in in-game configuration screen (plus Cloth Config, Mod Menu, and NeoForge `IConfigScreenFactory` support).
-- Multiplayer-only activation guard so the mod remains completely dormant in singleplayer worlds.
-- Per-world persistent character profiles (`/character name`, `/char`, `/setname`) with S2C nameplate synchronization and overhead display name mixin.
-- Forced modal join onboarding popup displaying configured server lore, character name input (informing players it appears in chat and above their head), and default command instructions.
-- Configurable chat formatting (`&` color codes and `{name}` / `{username}` / `{message}` placeholders, Storybook default), server-enforced local proximity chat, and toggleable `/me` and `/ooc` commands.
-- Anonymous Characters (`???` or hidden nametags for unmet players), toggleable nametag occlusion through solid blocks, and `/meet <player>` with distance-sorted nearby suggestions and distance readouts.
-- `/jrt version` command with async GitHub Releases update checking.
-- JUnit 5 unit tests covering constants, multiplayer guards, configuration loading/JSON round-tripping, character name validation, chat formatting, and network payload codecs.
+- **Multi-Loader Support (Minecraft 1.21.1):** Built with Architectury for both **Fabric** and **NeoForge** on Java 21.
+- **Multiplayer-Only Mode:** Automatically stays dormant in singleplayer worlds so solo gameplay is never interrupted.
+- **Custom 5-Tab In-Game Config Studio (`/op`-only on servers):**
+  - All config menu mods (Mod Menu, NeoForge Mods, Configured, Catalogue) and `/jrt config` open the custom responsive studio with **Presets**, **Lore**, **Identity**, **Chat**, and **Commands** tabs.
+  - Includes 1-click server presets, interactive sliders, color/style code chips, live chat/nameplate/`/me`/`/ooc` previews, and an interactive onboarding popup preview.
+  - Live server editing for `/op` players with automatic server-side persistence to `config/jemmas_roleplay_tools.json` and `/jrt reload`.
+- **Forced Character Name Onboarding Popup:** Prompts players joining a multiplayer server with configured server lore, a character name setup (informing them it appears in chat and above their head), and default command instructions.
+- **Character Identity (Chat & Overhead Nameplates):** Persistent per-world character names (`/character name`, `/char`, `/setname`, `/character clear`, `/character info`, OP `/character set`) synced to clients and displayed in chat and above players' heads.
+- **Anonymous Characters & Block-Occluded Nametags:**
+  - Toggleable Anonymous Mode displaying unmet strangers as `???` or hiding their nametag completely.
+  - Toggleable visual raycast nametag occlusion blocking player nametags through solid walls (while keeping glass transparent).
+  - `/meet [player]` command with nearby players sorted closest-first and a distance readout tooltip so characters can introduce themselves.
+- **Configurable Chat & Commands:**
+  - Server-enforced local proximity chat with configurable radius and Storybook default formatting (`&6{name} &8» &f{message}`), plus custom global chat templates.
+  - Toggleable `/me <action>` and `/ooc <message>` commands with customizable templates and radii.
+  - `/jrt version` command with async GitHub Releases update checking.
