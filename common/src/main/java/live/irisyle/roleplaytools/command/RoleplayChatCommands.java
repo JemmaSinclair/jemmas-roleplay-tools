@@ -3,14 +3,17 @@ package live.irisyle.roleplaytools.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.architectury.event.events.common.CommandRegistrationEvent;
 import java.util.Map;
+import live.irisyle.roleplaytools.RoleplayEnvironment;
 import live.irisyle.roleplaytools.chat.ChatFormatter;
 import live.irisyle.roleplaytools.chat.ChatRouter;
 import live.irisyle.roleplaytools.config.ConfigManager;
 import live.irisyle.roleplaytools.config.RoleplayToolsConfig;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * Registers the default roleplay chat commands: {@code /me <action>} and {@code /ooc <message>}.
  *
- * <p>Both commands are toggleable at runtime through {@link RoleplayToolsConfig.CommandsConfig}.
+ * <p>Uses {@link MessageArgument} for {@code /me} to stay compatible with vanilla Minecraft's
+ * {@code /me} command node, and stays dormant in singleplayer.
  */
 public final class RoleplayChatCommands {
 
@@ -35,12 +39,12 @@ public final class RoleplayChatCommands {
         dispatcher.register(
                 Commands.literal("me")
                         .then(
-                                Commands.argument("action", StringArgumentType.greedyString())
+                                Commands.argument("action", MessageArgument.message())
                                         .executes(
                                                 ctx ->
                                                         executeMe(
                                                                 ctx.getSource(),
-                                                                StringArgumentType.getString(
+                                                                MessageArgument.getMessage(
                                                                         ctx, "action")))));
 
         dispatcher.register(
@@ -55,7 +59,21 @@ public final class RoleplayChatCommands {
                                                                         ctx, "message")))));
     }
 
-    private static int executeMe(CommandSourceStack source, String action) {
+    private static int executeMe(CommandSourceStack source, Component actionComponent)
+            throws CommandSyntaxException {
+        MinecraftServer server = source.getServer();
+        String action = actionComponent.getString();
+
+        // In singleplayer, preserve vanilla /me behavior without applying roleplay formatting.
+        if (!RoleplayEnvironment.isMultiplayerActive(server)) {
+            server.getPlayerList()
+                    .broadcastSystemMessage(
+                            Component.translatable(
+                                    "chat.type.emote", source.getDisplayName(), actionComponent),
+                            false);
+            return Command.SINGLE_SUCCESS;
+        }
+
         RoleplayToolsConfig config = ConfigManager.get();
         if (!config.commands.meEnabled) {
             source.sendFailure(Component.literal("/me is currently disabled on this server."));
@@ -68,7 +86,6 @@ public final class RoleplayChatCommands {
             return 0;
         }
 
-        MinecraftServer server = source.getServer();
         String displayName = ChatRouter.resolveSpeakerName(server, player, config);
         String username = player.getGameProfile().getName();
 
@@ -92,6 +109,14 @@ public final class RoleplayChatCommands {
     }
 
     private static int executeOoc(CommandSourceStack source, String message) {
+        MinecraftServer server = source.getServer();
+        if (!RoleplayEnvironment.isMultiplayerActive(server)) {
+            source.sendFailure(
+                    Component.literal(
+                            "Jemma's Roleplay Tools is only active on multiplayer servers."));
+            return 0;
+        }
+
         RoleplayToolsConfig config = ConfigManager.get();
         if (!config.commands.oocEnabled) {
             source.sendFailure(Component.literal("/ooc is currently disabled on this server."));
@@ -104,7 +129,6 @@ public final class RoleplayChatCommands {
             return 0;
         }
 
-        MinecraftServer server = source.getServer();
         String displayName = ChatRouter.resolveSpeakerName(server, player, config);
         String username = player.getGameProfile().getName();
 
