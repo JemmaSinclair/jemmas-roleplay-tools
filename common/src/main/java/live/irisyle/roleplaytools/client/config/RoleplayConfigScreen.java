@@ -295,6 +295,22 @@ public final class RoleplayConfigScreen extends Screen {
                 "/ooc Chat",
                 () -> workingCopy.commands.oocEnabled,
                 v -> workingCopy.commands.oocEnabled = v);
+        y += 23;
+
+        addToggle(
+                leftX,
+                y,
+                halfW,
+                "Anonymous Mode",
+                () -> workingCopy.anonymous.enabled,
+                v -> workingCopy.anonymous.enabled = v);
+        addToggle(
+                rightX,
+                y,
+                halfW,
+                "Block Wall Tags",
+                () -> workingCopy.anonymous.blockNametagsThroughBlocks,
+                v -> workingCopy.anonymous.blockNametagsThroughBlocks = v);
         y += 26;
 
         // Live summary card
@@ -421,6 +437,10 @@ public final class RoleplayConfigScreen extends Screen {
 
     private int buildCharacterTab(int leftX, int rightX, int fullW, int halfW, int y) {
         RoleplayToolsConfig.CharacterConfig cfg = workingCopy.character;
+        RoleplayToolsConfig.AnonymousConfig anon = workingCopy.anonymous;
+
+        addSectionHeader(leftX, y, "Character Names", ChatFormatting.AQUA);
+        y += 13;
 
         addToggle(leftX, y, halfW, "Character Names", () -> cfg.enabled, v -> cfg.enabled = v);
         addToggle(
@@ -482,8 +502,70 @@ public final class RoleplayConfigScreen extends Screen {
                 v -> cfg.maxNameLength = Math.max(cfg.minNameLength, v));
         y += 24;
 
-        addCooldownSlider(leftX, y, fullW, cfg.nameChangeCooldownSeconds, v -> cfg.nameChangeCooldownSeconds = v);
-        y += 26;
+        addCooldownSlider(
+                leftX, y, fullW, cfg.nameChangeCooldownSeconds, v -> cfg.nameChangeCooldownSeconds = v);
+        y += 28;
+
+        addSectionHeader(leftX, y, "Anonymous Characters & Nametag Occlusion", ChatFormatting.GOLD);
+        y += 13;
+
+        addToggle(
+                leftX,
+                y,
+                halfW,
+                "Anonymous Mode",
+                () -> anon.enabled,
+                v -> anon.enabled = v);
+        addToggle(
+                rightX,
+                y,
+                halfW,
+                "Block Wall Tags",
+                () -> anon.blockNametagsThroughBlocks,
+                v -> anon.blockNametagsThroughBlocks = v);
+        y += 23;
+
+        addScrollableWidget(
+                Button.builder(
+                                Component.literal(
+                                                "Stranger Tag: "
+                                                        + (anon.hideNametagCompletely
+                                                                ? "Hidden"
+                                                                : anon.unknownDisplayName))
+                                        .withStyle(ChatFormatting.YELLOW),
+                                b -> {
+                                    anon.hideNametagCompletely = !anon.hideNametagCompletely;
+                                    b.setMessage(
+                                            Component.literal(
+                                                            "Stranger Tag: "
+                                                                    + (anon.hideNametagCompletely
+                                                                            ? "Hidden"
+                                                                            : anon.unknownDisplayName))
+                                                    .withStyle(ChatFormatting.YELLOW));
+                                })
+                        .bounds(leftX, y, halfW, 20)
+                        .build(),
+                y);
+        addToggle(
+                rightX,
+                y,
+                halfW,
+                "Mutual /meet",
+                () -> anon.mutualMeet,
+                v -> anon.mutualMeet = v);
+        y += 23;
+
+        addRadiusSlider(
+                leftX, y, halfW, "/meet Radius", 4, 64, anon.meetRadius, v -> anon.meetRadius = v);
+        addTextField(
+                rightX,
+                y - 4,
+                halfW,
+                "Unknown Tag Text",
+                anon.unknownDisplayName,
+                32,
+                v -> anon.unknownDisplayName = v);
+        y += 30;
 
         // Live Nameplate Preview Card
         previewCards.add(
@@ -491,21 +573,31 @@ public final class RoleplayConfigScreen extends Screen {
                         leftX,
                         y,
                         fullW,
-                        40,
+                        52,
                         () -> {
                             boolean active = cfg.enabled && cfg.showAboveHead;
-                            Component plate =
-                                    active
-                                            ? Component.literal("  Aria Vance  ")
-                                                    .withStyle(ChatFormatting.WHITE)
-                                            : Component.literal("  JemmaSinclair (vanilla)  ")
-                                                    .withStyle(ChatFormatting.GRAY);
+                            String metText = active ? "Aria Vance" : "JemmaSinclair (vanilla)";
+                            String strangerText =
+                                    !anon.enabled
+                                            ? metText
+                                            : (anon.hideNametagCompletely
+                                                    ? "(No nametag shown)"
+                                                    : anon.unknownDisplayName);
                             return List.of(
                                     Component.literal("Live Overhead Nameplate Preview")
                                             .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
-                                    plate);
+                                    Component.literal("After /meet: ")
+                                            .withStyle(ChatFormatting.GRAY)
+                                            .append(
+                                                    Component.literal(metText)
+                                                            .withStyle(ChatFormatting.WHITE)),
+                                    Component.literal("Stranger sees: ")
+                                            .withStyle(ChatFormatting.GRAY)
+                                            .append(
+                                                    Component.literal(strangerText)
+                                                            .withStyle(ChatFormatting.YELLOW)));
                         }));
-        return y + 46;
+        return y + 58;
     }
 
     private int buildChatTab(int leftX, int rightX, int fullW, int halfW, int y) {
