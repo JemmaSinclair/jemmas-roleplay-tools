@@ -60,4 +60,22 @@ class ConfigManagerTest {
         assertEquals(32.0, config.chat.localChatRadius);
         assertEquals(32.0, config.commands.meRadius);
     }
+
+    @Test
+    void jsonRoundTripPreservesAllSectionsAndIsolatesCopy() {
+        RoleplayToolsConfig original = new RoleplayToolsConfig();
+        original.onboarding.serverName = "Silverpine";
+        original.chat.localChatFormat = "&a{name}&f: {message}";
+        original.commands.oocGlobal = false;
+
+        String json = ConfigManager.toJson(original);
+        RoleplayToolsConfig parsed = ConfigManager.fromJson(json);
+
+        assertEquals("Silverpine", parsed.onboarding.serverName);
+        assertEquals("&a{name}&f: {message}", parsed.chat.localChatFormat);
+        assertFalse(parsed.commands.oocGlobal);
+
+        parsed.onboarding.serverName = "Mutated";
+        assertEquals("Silverpine", original.onboarding.serverName);
+    }
 }
