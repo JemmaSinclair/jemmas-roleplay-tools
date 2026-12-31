@@ -1,7 +1,9 @@
-# Gradle
+# Gradle & Architectury
 .gradle/
+.architectury-transformer/
 build/
 out/
+logs/
 !gradle/wrapper/gradle-wrapper.jar
 
 # Minecraft dev runs
