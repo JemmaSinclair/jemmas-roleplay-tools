@@ -2,9 +2,11 @@ package live.irisyle.roleplaytools.client;
 
 import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.networking.NetworkManager;
+import live.irisyle.roleplaytools.character.ClientAnonymousState;
 import live.irisyle.roleplaytools.character.ClientCharacterNameCache;
 import live.irisyle.roleplaytools.client.config.ConfigScreenFactory;
 import live.irisyle.roleplaytools.client.onboarding.CharacterOnboardingScreen;
+import live.irisyle.roleplaytools.network.AnonymousStateSyncPayload;
 import live.irisyle.roleplaytools.network.CharacterNameSyncPayload;
 import live.irisyle.roleplaytools.network.OpenConfigScreenPayload;
 import live.irisyle.roleplaytools.network.ShowOnboardingPopupPayload;
@@ -35,6 +37,13 @@ public final class ClientNetworking {
                                                 payload.clearExisting(),
                                                 payload.showAboveHead(),
                                                 payload.names())));
+
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.S2C,
+                AnonymousStateSyncPayload.TYPE,
+                AnonymousStateSyncPayload.STREAM_CODEC,
+                (payload, context) ->
+                        context.queue(() -> ClientAnonymousState.applySync(payload)));
 
         NetworkManager.registerReceiver(
                 NetworkManager.Side.S2C,
@@ -74,6 +83,12 @@ public final class ClientNetworking {
                                                     parent, payload.configJson()));
                                 }));
 
-        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> ClientCharacterNameCache.clear());
+        ClientPlayerEvent.CLIENT_PLAYER_JOIN.register(
+                player -> ClientAnonymousState.setLocalPlayerId(player.getUUID()));
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(
+                player -> {
+                    ClientCharacterNameCache.clear();
+                    ClientAnonymousState.clear();
+                });
     }
 }

@@ -14,6 +14,7 @@ public final class RoleplayToolsConfig {
 
     public OnboardingConfig onboarding = new OnboardingConfig();
     public CharacterConfig character = new CharacterConfig();
+    public AnonymousConfig anonymous = new AnonymousConfig();
     public ChatConfig chat = new ChatConfig();
     public CommandsConfig commands = new CommandsConfig();
 
@@ -25,6 +26,9 @@ public final class RoleplayToolsConfig {
         if (character == null) {
             character = new CharacterConfig();
         }
+        if (anonymous == null) {
+            anonymous = new AnonymousConfig();
+        }
         if (chat == null) {
             chat = new ChatConfig();
         }
@@ -34,6 +38,7 @@ public final class RoleplayToolsConfig {
 
         onboarding.sanitize();
         character.sanitize();
+        anonymous.sanitize();
         chat.sanitize();
         commands.sanitize();
     }
@@ -54,6 +59,7 @@ public final class RoleplayToolsConfig {
                         List.of(
                                 "&e/me <action> &7- Perform an in-character action (e.g. &o* Aria adjusts her cloak&7).",
                                 "&e/ooc <message> &7- Speak Out Of Character with other players.",
+                                "&e/meet <player> &7- Introduce yourself so a nearby player can see your name.",
                                 "&e/character name <name> &7- Set or update your character name."));
 
         void sanitize() {
@@ -84,6 +90,28 @@ public final class RoleplayToolsConfig {
             minNameLength = Math.max(1, Math.min(minNameLength, 32));
             maxNameLength = Math.max(minNameLength, Math.min(maxNameLength, 64));
             nameChangeCooldownSeconds = Math.max(0, nameChangeCooldownSeconds);
+        }
+    }
+
+    /**
+     * Settings for Anonymous Characters, nametag occlusion through solid blocks, and {@code /meet}.
+     */
+    public static final class AnonymousConfig {
+        public boolean enabled = true;
+        public boolean blockNametagsThroughBlocks = true;
+        public boolean hideNametagCompletely = false;
+        public String unknownDisplayName = "???";
+        public double meetRadius = 16.0;
+        public boolean mutualMeet = false;
+
+        void sanitize() {
+            if (unknownDisplayName == null || unknownDisplayName.isBlank()) {
+                unknownDisplayName = "???";
+            }
+            if (!Double.isFinite(meetRadius) || meetRadius < 2.0) {
+                meetRadius = 16.0;
+            }
+            meetRadius = Math.min(meetRadius, 128.0);
         }
     }
 

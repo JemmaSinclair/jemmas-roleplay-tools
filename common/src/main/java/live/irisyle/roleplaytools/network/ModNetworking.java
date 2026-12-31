@@ -35,6 +35,8 @@ public final class ModNetworking {
             NetworkManager.registerS2CPayloadType(
                     CharacterNameSyncPayload.TYPE, CharacterNameSyncPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(
+                    AnonymousStateSyncPayload.TYPE, AnonymousStateSyncPayload.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(
                     ShowOnboardingPopupPayload.TYPE, ShowOnboardingPopupPayload.STREAM_CODEC);
             NetworkManager.registerS2CPayloadType(
                     OpenConfigScreenPayload.TYPE, OpenConfigScreenPayload.STREAM_CODEC);
@@ -175,26 +177,47 @@ public final class ModNetworking {
         NetworkManager.sendToPlayer(player, new OpenConfigScreenPayload(json));
     }
 
-    /** Sends a full snapshot of all active character names to a single player. */
+    /** Sends full snapshots of character names and anonymous/met-player state to a single player. */
     public static void syncAllToPlayer(ServerPlayer player) {
         MinecraftServer server = player.getServer();
         if (server == null) {
             return;
         }
         CharacterProfileStore store = CharacterProfileStore.get(server);
-        CharacterNameSyncPayload payload =
+        CharacterNameSyncPayload namePayload =
                 new CharacterNameSyncPayload(
                         true, isOverheadNameplateEnabled(), store.getAllActiveNames());
-        NetworkManager.sendToPlayer(player, payload);
+        NetworkManager.sendToPlayer(player, namePayload);
+
+        AnonymousStateSyncPayload anonPayload =
+                AnonymousStateSyncPayload.fullSnapshot(
+                        ConfigManager.get().anonymous, store.getKnownPlayers(player.getUUID()));
+        NetworkManager.sendToPlayer(player, anonPayload);
     }
 
-    /** Broadcasts a full snapshot to every online player (e.g. after {@code /jrt reload}). */
+    /** Broadcasts full snapshots to every online player (e.g. after config save or reload). */
     public static void syncAllToEveryone(MinecraftServer server) {
         CharacterProfileStore store = CharacterProfileStore.get(server);
-        CharacterNameSyncPayload payload =
+        CharacterNameSyncPayload namePayload =
                 new CharacterNameSyncPayload(
                         true, isOverheadNameplateEnabled(), store.getAllActiveNames());
-        NetworkManager.sendToPlayers(server.getPlayerList().getPlayers(), payload);
+        NetworkManager.sendToPlayers(server.getPlayerList().getPlayers(), namePayload);
+
+        RoleplayToolsConfig.AnonymousConfig anonCfg = ConfigManager.get().anonymous;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            NetworkManager.sendToPlayer(
+                    player,
+                    AnonymousStateSyncPayload.fullSnapshot(
+                            anonCfg, store.getKnownPlayers(player.getUUID())));
+        }
+    }
+
+    /** Notifies {@code viewer} that they can now see {@code newlyKnownPlayerId}'s character name. */
+    public static void syncIntroductionToViewer(ServerPlayer viewer, UUID newlyKnownPlayerId) {
+        NetworkManager.sendToPlayer(
+                viewer,
+                AnonymousStateSyncPayload.addKnown(
+                        ConfigManager.get().anonymous, newlyKnownPlayerId));
     }
 
     /** Broadcasts a single player's updated (or cleared) character name to all online players. */

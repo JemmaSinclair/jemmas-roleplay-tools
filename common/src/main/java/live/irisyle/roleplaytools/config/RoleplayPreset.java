@@ -59,6 +59,8 @@ public enum RoleplayPreset {
                 fresh.character.enabled = true;
                 fresh.character.showInChat = true;
                 fresh.character.showAboveHead = true;
+                fresh.anonymous.enabled = true;
+                fresh.anonymous.blockNametagsThroughBlocks = true;
                 fresh.chat.enabled = true;
                 fresh.chat.enforceLocalChat = true;
                 fresh.chat.localChatRadius = 32.0;
@@ -95,6 +97,8 @@ public enum RoleplayPreset {
                 fresh.character.enabled = true;
                 fresh.character.showInChat = true;
                 fresh.character.showAboveHead = true;
+                fresh.anonymous.enabled = false;
+                fresh.anonymous.blockNametagsThroughBlocks = false;
                 fresh.chat.enabled = true;
                 fresh.chat.enforceLocalChat = false;
                 fresh.chat.globalChatFormat = "&b{name}&7: &f{message}";
@@ -125,6 +129,7 @@ public enum RoleplayPreset {
 
         target.onboarding = fresh.onboarding;
         target.character = fresh.character;
+        target.anonymous = fresh.anonymous;
         target.chat = fresh.chat;
         target.commands = fresh.commands;
     }

@@ -2,6 +2,7 @@ package live.irisyle.roleplaytools.mixin;
 
 import java.util.Optional;
 import live.irisyle.roleplaytools.character.CharacterProfileStore;
+import live.irisyle.roleplaytools.character.ClientAnonymousState;
 import live.irisyle.roleplaytools.character.ClientCharacterNameCache;
 import live.irisyle.roleplaytools.config.ConfigManager;
 import live.irisyle.roleplaytools.config.RoleplayToolsConfig;
@@ -16,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Replaces a player's displayed name (including overhead nameplates) with their chosen character
- * name when enabled in config, while preserving scoreboard team prefixes and colors.
+ * name—or the configured anonymous placeholder (e.g. {@code ???}) for unmet strangers—while
+ * preserving scoreboard team prefixes and colors.
  */
 @Mixin(Player.class)
 public abstract class PlayerDisplayNameMixin {
@@ -24,17 +26,20 @@ public abstract class PlayerDisplayNameMixin {
     @Inject(method = "getDisplayName", at = @At("RETURN"), cancellable = true)
     private void roleplaytools$useCharacterDisplayName(CallbackInfoReturnable<Component> cir) {
         Player self = (Player) (Object) this;
-        Optional<String> characterName = resolveCharacterName(self);
-        if (characterName.isPresent()) {
+        Optional<String> resolvedName = resolveCharacterName(self);
+        if (resolvedName.isPresent()) {
             Component formatted =
                     PlayerTeam.formatNameForTeam(
-                            self.getTeam(), Component.literal(characterName.get()));
+                            self.getTeam(), Component.literal(resolvedName.get()));
             cir.setReturnValue(formatted);
         }
     }
 
     private static Optional<String> resolveCharacterName(Player player) {
         if (player.level().isClientSide()) {
+            if (ClientAnonymousState.isUnknownStranger(player.getUUID())) {
+                return Optional.of(ClientAnonymousState.getUnknownDisplayName());
+            }
             if (!ClientCharacterNameCache.isShowAboveHead()) {
                 return Optional.empty();
             }

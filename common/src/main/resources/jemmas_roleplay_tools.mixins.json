@@ -6,7 +6,9 @@
   "mixins": [
     "PlayerDisplayNameMixin"
   ],
-  "client": [],
+  "client": [
+    "EntityRendererNametagMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
