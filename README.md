@@ -17,6 +17,20 @@ A public multi-loader Minecraft roleplay utility mod by **JemmaSinclair**, desig
 - **Character Identity & Anonymous Characters:** Persistent per-world character names synced to clients and displayed in chat and above players' heads, plus toggleable Anonymous Mode (`???` or hidden nametags for unmet strangers), block-occluded nametags (blocking nametags through solid walls), and `/meet <player>` with distance-sorted nearby suggestions.
 - **Configurable Chat & Local Chat Enforcement:** Enforce proximity-based local chat with configurable radius, customize local/global chat templates with `&` color codes and `{name}` / `{username}` / `{message}` placeholders, and use toggleable `/me` and `/ooc` commands.
 
+## Screenshots
+
+### Forced Character Name Onboarding Popup
+![Forced Character Name Onboarding Popup](docs/screenshots/01-onboarding-popup.png)
+
+### Custom 5-Tab In-Game Config Studio (`/op` Only on Servers)
+![Roleplay Studio — Presets & Master Switches](docs/screenshots/02-config-presets.png)
+![Roleplay Studio — Identity & Anonymous Characters](docs/screenshots/03-config-identity-anonymous.png)
+![Roleplay Studio — Chat & Storybook Live Preview](docs/screenshots/04-config-chat-storybook.png)
+![Roleplay Studio — /me & /ooc Command Previews](docs/screenshots/05-config-commands.png)
+
+### In-Game Storybook Chat, `/me`, Anonymous `???`, `/meet`, and `/ooc`
+![In-Game Roleplay Chat](docs/screenshots/06-ingame-roleplay-chat.png)
+
 ## Commands
 
 - `/character name <name>` (aliases: `/char name <name>`, `/setname <name>`) — Set your character name.
