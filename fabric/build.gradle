@@ -27,6 +27,12 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
     modImplementation "dev.architectury:architectury-fabric:${rootProject.architectury_api_version}"
 
+    // Optional config menu integrations (soft dependencies).
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${rootProject.cloth_config_version}") {
+        exclude(group: 'net.fabricmc.fabric-api')
+    }
+    modCompileOnly "com.terraformersmc:modmenu:${rootProject.modmenu_version}"
+
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 }

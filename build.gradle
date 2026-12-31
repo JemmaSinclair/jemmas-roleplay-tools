@@ -41,6 +41,14 @@ subprojects {
             name = 'FabricMC'
             url = 'https://maven.fabricmc.net/'
         }
+        maven {
+            name = 'Shedaniel'
+            url = 'https://maven.shedaniel.me/'
+        }
+        maven {
+            name = 'TerraformersMC'
+            url = 'https://maven.terraformersmc.com/releases/'
+        }
     }
 
     loom {

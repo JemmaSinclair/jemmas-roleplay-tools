@@ -20,6 +20,9 @@
     ],
     "client": [
       "live.irisyle.roleplaytools.fabric.RoleplayToolsFabricClient"
+    ],
+    "modmenu": [
+      "live.irisyle.roleplaytools.fabric.ModMenuIntegration"
     ]
   },
   "mixins": [
@@ -31,5 +34,9 @@
     "java": ">=21",
     "architectury": ">=${architectury_api_version}",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "cloth-config": "*",
+    "modmenu": "*"
   }
 }
