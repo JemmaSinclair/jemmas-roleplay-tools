@@ -1,20 +1,24 @@
 package live.irisyle.roleplaytools.network;
 
-import dev.architectury.event.events.client.ClientPlayerEvent;
 import dev.architectury.networking.NetworkManager;
 import dev.architectury.platform.Platform;
 import dev.architectury.utils.Env;
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
+import live.irisyle.roleplaytools.RoleplayEnvironment;
+import live.irisyle.roleplaytools.character.CharacterNameValidator;
 import live.irisyle.roleplaytools.character.CharacterProfileStore;
-import live.irisyle.roleplaytools.character.ClientCharacterNameCache;
 import live.irisyle.roleplaytools.config.ConfigManager;
 import live.irisyle.roleplaytools.config.RoleplayToolsConfig;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Cross-loader networking registration and helpers for syncing character identity to clients.
+ * Cross-loader networking registration and handlers for character nameplate sync, forced onboarding
+ * popups, and live OP in-game server configuration editing.
  */
 public final class ModNetworking {
 
@@ -23,31 +27,128 @@ public final class ModNetworking {
     }
 
     /**
-     * Registers S2C payload types on dedicated servers. On physical clients, {@link
-     * #registerClient()} registers both the payload type and receiver in one call.
+     * Registers C2S receivers (always) and S2C payload types (dedicated server only; physical
+     * clients register S2C payload types together with their receivers in {@code ClientNetworking}).
      */
     public static void registerCommon() {
         if (Platform.getEnvironment() == Env.SERVER) {
             NetworkManager.registerS2CPayloadType(
                     CharacterNameSyncPayload.TYPE, CharacterNameSyncPayload.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(
+                    ShowOnboardingPopupPayload.TYPE, ShowOnboardingPopupPayload.STREAM_CODEC);
+            NetworkManager.registerS2CPayloadType(
+                    OpenConfigScreenPayload.TYPE, OpenConfigScreenPayload.STREAM_CODEC);
         }
+
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                SubmitCharacterNamePayload.TYPE,
+                SubmitCharacterNamePayload.STREAM_CODEC,
+                ModNetworking::handleSubmitCharacterName);
+
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
+                SaveConfigPayload.TYPE,
+                SaveConfigPayload.STREAM_CODEC,
+                ModNetworking::handleSaveConfig);
     }
 
-    /** Registers client-side S2C receivers and disconnect cleanup. */
-    public static void registerClient() {
-        NetworkManager.registerReceiver(
-                NetworkManager.Side.S2C,
-                CharacterNameSyncPayload.TYPE,
-                CharacterNameSyncPayload.STREAM_CODEC,
-                (payload, context) ->
-                        context.queue(
-                                () ->
-                                        ClientCharacterNameCache.applyUpdate(
-                                                payload.clearExisting(),
-                                                payload.showAboveHead(),
-                                                payload.names())));
+    private static void handleSubmitCharacterName(
+            SubmitCharacterNamePayload payload, NetworkManager.PacketContext context) {
+        context.queue(
+                () -> {
+                    if (!(context.getPlayer() instanceof ServerPlayer player)) {
+                        return;
+                    }
+                    MinecraftServer server = player.getServer();
+                    if (!RoleplayEnvironment.isMultiplayerActive(server)) {
+                        return;
+                    }
 
-        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> ClientCharacterNameCache.clear());
+                    RoleplayToolsConfig config = ConfigManager.get();
+                    if (!config.character.enabled) {
+                        closeOnboardingPopup(player);
+                        return;
+                    }
+
+                    CharacterNameValidator.ValidationResult result =
+                            CharacterNameValidator.validate(
+                                    payload.characterName(), config.character);
+                    if (!result.valid()) {
+                        openOnboardingPopup(player, config, result.errorMessage());
+                        return;
+                    }
+
+                    CharacterProfileStore store = CharacterProfileStore.get(server);
+                    store.setCharacterName(
+                            player.getUUID(),
+                            result.normalizedName(),
+                            Instant.now().getEpochSecond());
+
+                    broadcastNameUpdate(server, player.getUUID(), result.normalizedName());
+                    closeOnboardingPopup(player);
+
+                    player.sendSystemMessage(
+                            Component.literal("Welcome! Your character name is now ")
+                                    .withStyle(ChatFormatting.GRAY)
+                                    .append(
+                                            Component.literal(result.normalizedName())
+                                                    .withStyle(
+                                                            ChatFormatting.GOLD,
+                                                            ChatFormatting.BOLD))
+                                    .append(
+                                            Component.literal(
+                                                            ". This is how you will appear in chat and above your head.")
+                                                    .withStyle(ChatFormatting.GRAY)));
+                });
+    }
+
+    private static void handleSaveConfig(
+            SaveConfigPayload payload, NetworkManager.PacketContext context) {
+        context.queue(
+                () -> {
+                    if (!(context.getPlayer() instanceof ServerPlayer player)) {
+                        return;
+                    }
+                    MinecraftServer server = player.getServer();
+                    if (server == null || !player.hasPermissions(2)) {
+                        player.sendSystemMessage(
+                                Component.literal(
+                                                "You do not have permission to modify server configuration.")
+                                        .withStyle(ChatFormatting.RED));
+                        return;
+                    }
+
+                    RoleplayToolsConfig updated = ConfigManager.fromJson(payload.configJson());
+                    ConfigManager.replaceAndSave(updated);
+
+                    if (RoleplayEnvironment.isMultiplayerActive(server)) {
+                        syncAllToEveryone(server);
+                    }
+
+                    player.sendSystemMessage(
+                            Component.literal(
+                                            "Saved Jemma's Roleplay Tools server configuration.")
+                                    .withStyle(ChatFormatting.GREEN));
+                });
+    }
+
+    /** Opens (or re-opens with an error message) the forced onboarding popup on a client. */
+    public static void openOnboardingPopup(
+            ServerPlayer player, RoleplayToolsConfig config, String errorMessage) {
+        NetworkManager.sendToPlayer(
+                player, ShowOnboardingPopupPayload.open(config, errorMessage));
+    }
+
+    /** Closes the forced onboarding popup on a client. */
+    public static void closeOnboardingPopup(ServerPlayer player) {
+        NetworkManager.sendToPlayer(player, ShowOnboardingPopupPayload.close());
+    }
+
+    /** Opens the live server config editor on an OP admin's client. */
+    public static void openServerConfigScreen(ServerPlayer player) {
+        String json = ConfigManager.toJson(ConfigManager.get());
+        NetworkManager.sendToPlayer(player, new OpenConfigScreenPayload(json));
     }
 
     /** Sends a full snapshot of all active character names to a single player. */

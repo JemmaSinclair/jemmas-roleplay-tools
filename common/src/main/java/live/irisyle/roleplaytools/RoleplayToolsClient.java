@@ -1,6 +1,6 @@
 package live.irisyle.roleplaytools;
 
-import live.irisyle.roleplaytools.network.ModNetworking;
+import live.irisyle.roleplaytools.client.ClientNetworking;
 import live.irisyle.roleplaytools.platform.PlatformBridge;
 
 /**
@@ -22,6 +22,6 @@ public final class RoleplayToolsClient {
                 RoleplayToolsConstants.MOD_NAME,
                 PlatformBridge.getPlatformName());
 
-        ModNetworking.registerClient();
+        ClientNetworking.register();
     }
 }

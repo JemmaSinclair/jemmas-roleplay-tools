@@ -114,4 +114,41 @@ public final class ConfigManager {
             RoleplayToolsConstants.LOGGER.error("Failed to save config to {}", configPath, ex);
         }
     }
+
+    /** Serializes a configuration instance to pretty-printed JSON. */
+    public static String toJson(RoleplayToolsConfig config) {
+        RoleplayToolsConfig target = config == null ? new RoleplayToolsConfig() : config;
+        target.sanitize();
+        return GSON.toJson(target);
+    }
+
+    /** Parses and sanitizes a configuration instance from a JSON string. */
+    public static RoleplayToolsConfig fromJson(String json) {
+        if (json == null || json.isBlank()) {
+            RoleplayToolsConfig defaults = new RoleplayToolsConfig();
+            defaults.sanitize();
+            return defaults;
+        }
+        RoleplayToolsConfig parsed = GSON.fromJson(json, RoleplayToolsConfig.class);
+        if (parsed == null) {
+            parsed = new RoleplayToolsConfig();
+        }
+        parsed.sanitize();
+        return parsed;
+    }
+
+    /** Creates an isolated deep copy of the active configuration for safe in-game editing. */
+    public static RoleplayToolsConfig copyCurrent() {
+        return fromJson(toJson(current));
+    }
+
+    /** Replaces the active configuration and persists it to disk. */
+    public static synchronized void replaceAndSave(RoleplayToolsConfig updated) {
+        if (updated == null) {
+            return;
+        }
+        updated.sanitize();
+        current = updated;
+        save();
+    }
 }
