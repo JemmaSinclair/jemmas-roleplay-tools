@@ -1,0 +1,9 @@
+# Enforce consistent line endings across Windows and Linux CI runners
+* text=auto eol=lf
+
+# Windows batch scripts
+*.bat text eol=crlf
+
+# Shell scripts and Gradle wrapper
+*.sh text eol=lf
+gradlew text eol=lf
