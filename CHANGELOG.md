@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - MIT license, `.editorconfig`, and `.gitattributes` conventions.
 - Architectury multi-loader Gradle workspace targeting Fabric and NeoForge on Minecraft 1.21.1 (Java 21).
-- Refactored `common` mod foundation with `RoleplayToolsConstants`, `PlatformBridge` (`@ExpectPlatform`), `ModRegistries`, `ModCommands` (`/roleplaytools info` / `/jrt info`), and client/common entrypoint separation.
-- Fabric and NeoForge loader entrypoints, platform bridge implementations, and mod metadata.
-- JUnit 5 unit test suite for core constants and identifier helpers.
+- Refactored `common` mod foundation with `RoleplayToolsConstants`, `PlatformBridge` (`@ExpectPlatform`), `ModRegistries`, `ModCommands`, and client/common entrypoint separation.
+- Toggleable human-readable JSON configuration (`config/jemmas_roleplay_tools.json`) with `/jrt reload`.
+- In-game config menu support for Cloth Config (Fabric & NeoForge), Mod Menu (Fabric), NeoForge Mods / Configured / Catalogue (`IConfigScreenFactory`), and a built-in vanilla fallback screen.
+- Per-world persistent character profiles (`/character name`, `/char`, `/setname`) with S2C nameplate synchronization and overhead display name mixin.
+- Player join onboarding prompt displaying configured server lore, character name setup (informing players it appears in chat and above their head), and default command instructions.
+- Configurable chat formatting (`&` color codes and `{name}` / `{username}` / `{message}` placeholders), server-enforced local proximity chat, and toggleable `/me` and `/ooc` commands.
+- JUnit 5 unit tests covering constants, configuration loading/sanitization, character name validation, and chat formatting.
