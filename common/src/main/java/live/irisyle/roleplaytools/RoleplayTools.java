@@ -1,6 +1,12 @@
 package live.irisyle.roleplaytools;
 
+import live.irisyle.roleplaytools.chat.ChatRouter;
+import live.irisyle.roleplaytools.command.CharacterCommands;
 import live.irisyle.roleplaytools.command.ModCommands;
+import live.irisyle.roleplaytools.command.RoleplayChatCommands;
+import live.irisyle.roleplaytools.config.ConfigManager;
+import live.irisyle.roleplaytools.network.ModNetworking;
+import live.irisyle.roleplaytools.onboarding.PlayerOnboardingHandler;
 import live.irisyle.roleplaytools.platform.PlatformBridge;
 import live.irisyle.roleplaytools.registry.ModRegistries;
 
@@ -24,7 +30,14 @@ public final class RoleplayTools {
                 PlatformBridge.getPlatformName(),
                 PlatformBridge.getConfigDirectory());
 
+        ConfigManager.init();
         ModRegistries.registerAll();
+        ModNetworking.registerCommon();
+        PlayerOnboardingHandler.register();
+        ChatRouter.register();
+
         ModCommands.register();
+        CharacterCommands.register();
+        RoleplayChatCommands.register();
     }
 }
