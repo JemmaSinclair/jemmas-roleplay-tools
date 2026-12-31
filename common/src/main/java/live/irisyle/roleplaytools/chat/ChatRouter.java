@@ -7,7 +7,6 @@ import live.irisyle.roleplaytools.RoleplayToolsConstants;
 import live.irisyle.roleplaytools.character.CharacterProfileStore;
 import live.irisyle.roleplaytools.config.ConfigManager;
 import live.irisyle.roleplaytools.config.RoleplayToolsConfig;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,13 +56,7 @@ public final class ChatRouter {
                                 "username", username,
                                 "message", messageText));
 
-        deliverMessage(
-                server,
-                sender,
-                formatted,
-                local,
-                config.chat.localChatRadius,
-                config.chat.showNoOneHeardNotice);
+        deliverMessage(server, sender, formatted, local, config.chat.localChatRadius);
 
         return EventResult.interruptFalse();
     }
@@ -84,8 +77,7 @@ public final class ChatRouter {
             ServerPlayer sender,
             Component formatted,
             boolean localOnly,
-            double radius,
-            boolean showNoOneHeardNotice) {
+            double radius) {
         RoleplayToolsConstants.LOGGER.info(
                 "[{}] {}", localOnly ? "Local" : "Global", formatted.getString());
 
@@ -97,7 +89,6 @@ public final class ChatRouter {
         }
 
         double maxDistanceSquared = radius * radius;
-        int listeners = 0;
 
         for (ServerPlayer recipient : server.getPlayerList().getPlayers()) {
             boolean isSender = recipient.getUUID().equals(sender.getUUID());
@@ -108,16 +99,7 @@ public final class ChatRouter {
 
             if (isSender || inRange) {
                 recipient.sendSystemMessage(formatted);
-                if (!isSender) {
-                    listeners++;
-                }
             }
-        }
-
-        if (listeners == 0 && showNoOneHeardNotice) {
-            sender.sendSystemMessage(
-                    Component.literal("No one nearby heard you.")
-                            .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         }
     }
 }

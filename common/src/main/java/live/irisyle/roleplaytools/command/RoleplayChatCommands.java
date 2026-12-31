@@ -99,12 +99,7 @@ public final class RoleplayChatCommands {
                                 "message", action));
 
         ChatRouter.deliverMessage(
-                server,
-                player,
-                formatted,
-                config.commands.meUseLocalRadius,
-                config.commands.meRadius,
-                config.chat.showNoOneHeardNotice);
+                server, player, formatted, config.commands.meUseLocalRadius, config.commands.meRadius);
         return Command.SINGLE_SUCCESS;
     }
 
@@ -142,12 +137,7 @@ public final class RoleplayChatCommands {
 
         boolean localOnly = !config.commands.oocGlobal;
         ChatRouter.deliverMessage(
-                server,
-                player,
-                formatted,
-                localOnly,
-                config.commands.oocLocalRadius,
-                config.chat.showNoOneHeardNotice);
+                server, player, formatted, localOnly, config.commands.oocLocalRadius);
         return Command.SINGLE_SUCCESS;
     }
 }

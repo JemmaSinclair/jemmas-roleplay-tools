@@ -62,7 +62,7 @@ public enum RoleplayPreset {
                 fresh.chat.enabled = true;
                 fresh.chat.enforceLocalChat = true;
                 fresh.chat.localChatRadius = 32.0;
-                fresh.chat.localChatFormat = "&f{name}&7: &f{message}";
+                fresh.chat.localChatFormat = "&6{name} &8» &f{message}";
                 fresh.commands.meEnabled = true;
                 fresh.commands.meUseLocalRadius = true;
                 fresh.commands.meRadius = 32.0;

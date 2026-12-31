@@ -521,17 +521,10 @@ public final class RoleplayConfigScreen extends Screen {
                 v -> cfg.enforceLocalChat = v);
         y += 23;
 
-        addToggle(
+        addRadiusSlider(
                 leftX,
                 y,
-                halfW,
-                "'No One Heard'",
-                () -> cfg.showNoOneHeardNotice,
-                v -> cfg.showNoOneHeardNotice = v);
-        addRadiusSlider(
-                rightX,
-                y,
-                halfW,
+                fullW,
                 "Local Radius",
                 4,
                 128,
@@ -548,8 +541,8 @@ public final class RoleplayConfigScreen extends Screen {
                         y));
         y += 11;
         String[][] styles = {
-            {"Classic", "&f{name}&7: &f{message}"},
             {"Storybook", "&6{name} &8» &f{message}"},
+            {"Classic", "&f{name}&7: &f{message}"},
             {"Minimal", "&e{name}&7: &r{message}"},
             {"IC Tag", "&8[IC] &b{name}&7: &f{message}"}
         };

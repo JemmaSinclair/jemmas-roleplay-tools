@@ -92,19 +92,18 @@ public final class RoleplayToolsConfig {
         public boolean enabled = true;
         public boolean enforceLocalChat = true;
         public double localChatRadius = 32.0;
-        public String localChatFormat = "&f{name}&7: &f{message}";
-        public String globalChatFormat = "&8[Global] &f{name}&7: &f{message}";
-        public boolean showNoOneHeardNotice = true;
+        public String localChatFormat = "&6{name} &8» &f{message}";
+        public String globalChatFormat = "&8[Global] &6{name} &8» &f{message}";
 
         void sanitize() {
             if (!Double.isFinite(localChatRadius) || localChatRadius < 1.0) {
                 localChatRadius = 32.0;
             }
             if (localChatFormat == null || localChatFormat.isBlank()) {
-                localChatFormat = "&f{name}&7: &f{message}";
+                localChatFormat = "&6{name} &8» &f{message}";
             }
             if (globalChatFormat == null || globalChatFormat.isBlank()) {
-                globalChatFormat = "&8[Global] &f{name}&7: &f{message}";
+                globalChatFormat = "&8[Global] &6{name} &8» &f{message}";
             }
         }
     }
