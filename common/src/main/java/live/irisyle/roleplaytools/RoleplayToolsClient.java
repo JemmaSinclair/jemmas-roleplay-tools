@@ -1,5 +1,6 @@
 package live.irisyle.roleplaytools;
 
+import live.irisyle.roleplaytools.network.ModNetworking;
 import live.irisyle.roleplaytools.platform.PlatformBridge;
 
 /**
@@ -20,5 +21,7 @@ public final class RoleplayToolsClient {
                 "Initializing {} client hooks on {}",
                 RoleplayToolsConstants.MOD_NAME,
                 PlatformBridge.getPlatformName());
+
+        ModNetworking.registerClient();
     }
 }
