@@ -77,5 +77,10 @@ class NetworkingPayloadTest {
         SaveConfigPayload.STREAM_CODEC.encode(saveBuf, new SaveConfigPayload(json));
         SaveConfigPayload decodedSave = SaveConfigPayload.STREAM_CODEC.decode(saveBuf);
         assertEquals(42.5, ConfigManager.fromJson(decodedSave.configJson()).chat.localChatRadius);
+
+        FriendlyByteBuf reqBuf = new FriendlyByteBuf(Unpooled.buffer());
+        RequestConfigPayload.STREAM_CODEC.encode(reqBuf, new RequestConfigPayload());
+        RequestConfigPayload decodedReq = RequestConfigPayload.STREAM_CODEC.decode(reqBuf);
+        assertEquals(RequestConfigPayload.TYPE, decodedReq.type());
     }
 }
