@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "contact": {
+    "homepage": "https://github.com/JemmaSinclair/jemmas-roleplay-tools",
+    "sources": "https://github.com/JemmaSinclair/jemmas-roleplay-tools",
+    "issues": "https://github.com/JemmaSinclair/jemmas-roleplay-tools/issues"
+  },
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "live.irisyle.roleplaytools.fabric.RoleplayToolsFabric"
+    ],
+    "client": [
+      "live.irisyle.roleplaytools.fabric.RoleplayToolsFabricClient"
+    ]
+  },
+  "mixins": [
+    "${mod_id}.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "architectury": ">=${architectury_api_version}",
+    "fabric-api": "*"
+  }
+}
