@@ -95,6 +95,14 @@ public final class CharacterCommands {
     }
 
     private static int setOwnCharacterName(CommandSourceStack source, String rawName) {
+        MinecraftServer server = source.getServer();
+        if (!live.irisyle.roleplaytools.RoleplayEnvironment.isMultiplayerActive(server)) {
+            source.sendFailure(
+                    Component.literal(
+                            "Jemma's Roleplay Tools is only active on multiplayer servers."));
+            return 0;
+        }
+
         RoleplayToolsConfig config = ConfigManager.get();
         if (!config.character.enabled || !config.commands.characterCommandEnabled) {
             source.sendFailure(
@@ -108,7 +116,6 @@ public final class CharacterCommands {
             return 0;
         }
 
-        MinecraftServer server = source.getServer();
         CharacterProfileStore store = CharacterProfileStore.get(server);
         Optional<CharacterProfile> existing = store.getProfile(player.getUUID());
         boolean isAdmin = source.hasPermission(2);
@@ -165,6 +172,13 @@ public final class CharacterCommands {
 
     private static int setOtherCharacterName(
             CommandSourceStack source, ServerPlayer target, String rawName) {
+        MinecraftServer server = source.getServer();
+        if (!live.irisyle.roleplaytools.RoleplayEnvironment.isMultiplayerActive(server)) {
+            source.sendFailure(
+                    Component.literal(
+                            "Jemma's Roleplay Tools is only active on multiplayer servers."));
+            return 0;
+        }
         RoleplayToolsConfig config = ConfigManager.get();
         CharacterNameValidator.ValidationResult result =
                 CharacterNameValidator.validate(rawName, config.character);
@@ -173,7 +187,6 @@ public final class CharacterCommands {
             return 0;
         }
 
-        MinecraftServer server = source.getServer();
         CharacterProfileStore store = CharacterProfileStore.get(server);
         applyCharacterName(
                 server, store, target, result.normalizedName(), Instant.now().getEpochSecond());
@@ -197,6 +210,13 @@ public final class CharacterCommands {
     }
 
     private static int clearOwnCharacterName(CommandSourceStack source) {
+        MinecraftServer server = source.getServer();
+        if (!live.irisyle.roleplaytools.RoleplayEnvironment.isMultiplayerActive(server)) {
+            source.sendFailure(
+                    Component.literal(
+                            "Jemma's Roleplay Tools is only active on multiplayer servers."));
+            return 0;
+        }
         ServerPlayer player = source.getPlayer();
         if (player == null) {
             source.sendFailure(
@@ -211,7 +231,6 @@ public final class CharacterCommands {
             return 0;
         }
 
-        MinecraftServer server = source.getServer();
         CharacterProfileStore store = CharacterProfileStore.get(server);
         store.clearCharacterName(player.getUUID());
         ModNetworking.broadcastNameUpdate(server, player.getUUID(), "");
@@ -228,6 +247,13 @@ public final class CharacterCommands {
     }
 
     private static int showOwnCharacterInfo(CommandSourceStack source) {
+        if (!live.irisyle.roleplaytools.RoleplayEnvironment.isMultiplayerActive(
+                source.getServer())) {
+            source.sendFailure(
+                    Component.literal(
+                            "Jemma's Roleplay Tools is only active on multiplayer servers."));
+            return 0;
+        }
         ServerPlayer player = source.getPlayer();
         if (player == null) {
             source.sendFailure(Component.literal("Only players can view their character info."));

@@ -38,7 +38,7 @@ public final class ChatRouter {
         }
 
         MinecraftServer server = sender.getServer();
-        if (server == null) {
+        if (!live.irisyle.roleplaytools.RoleplayEnvironment.isMultiplayerActive(server)) {
             return EventResult.pass();
         }
 

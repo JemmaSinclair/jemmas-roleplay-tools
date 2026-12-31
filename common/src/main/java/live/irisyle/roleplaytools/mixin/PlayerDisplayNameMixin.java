@@ -47,7 +47,7 @@ public abstract class PlayerDisplayNameMixin {
         }
 
         MinecraftServer server = player.getServer();
-        if (server == null) {
+        if (!live.irisyle.roleplaytools.RoleplayEnvironment.isMultiplayerActive(server)) {
             return Optional.empty();
         }
         return CharacterProfileStore.get(server).getCharacterName(player.getUUID());
