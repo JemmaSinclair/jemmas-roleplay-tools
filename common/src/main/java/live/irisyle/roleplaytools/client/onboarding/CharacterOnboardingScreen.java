@@ -127,18 +127,27 @@ public final class CharacterOnboardingScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
 
         int panelWidth = Math.min(this.width - 28, 420);
         int panelLeft = (this.width - panelWidth) / 2;
         int panelTop = 18;
         int panelBottom = this.height - 36;
 
-        // Clean card container
-        graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelBottom, 0xCC12141A);
+        // Draw crisp card container on top of the blurred world backdrop.
+        graphics.fill(panelLeft, panelTop, panelLeft + panelWidth, panelBottom, 0xDD12141A);
         graphics.renderOutline(panelLeft, panelTop, panelWidth, panelBottom - panelTop, 0xFF4A5568);
+    }
 
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+
+        int panelWidth = Math.min(this.width - 28, 420);
+        int panelLeft = (this.width - panelWidth) / 2;
+        int panelTop = 18;
+        int panelBottom = this.height - 36;
         int textWidth = panelWidth - 28;
         int cursorY = panelTop + 12;
 
@@ -229,7 +238,5 @@ public final class CharacterOnboardingScreen extends Screen {
                 }
             }
         }
-
-        super.render(graphics, mouseX, mouseY, partialTick);
     }
 }
