@@ -48,6 +48,12 @@ public final class ModNetworking {
 
         NetworkManager.registerReceiver(
                 NetworkManager.Side.C2S,
+                RequestConfigPayload.TYPE,
+                RequestConfigPayload.STREAM_CODEC,
+                ModNetworking::handleRequestConfig);
+
+        NetworkManager.registerReceiver(
+                NetworkManager.Side.C2S,
                 SaveConfigPayload.TYPE,
                 SaveConfigPayload.STREAM_CODEC,
                 ModNetworking::handleSaveConfig);
@@ -100,6 +106,24 @@ public final class ModNetworking {
                                             Component.literal(
                                                             ". This is how you will appear in chat and above your head.")
                                                     .withStyle(ChatFormatting.GRAY)));
+                });
+    }
+
+    private static void handleRequestConfig(
+            RequestConfigPayload payload, NetworkManager.PacketContext context) {
+        context.queue(
+                () -> {
+                    if (!(context.getPlayer() instanceof ServerPlayer player)) {
+                        return;
+                    }
+                    if (!player.hasPermissions(2)) {
+                        player.sendSystemMessage(
+                                Component.literal(
+                                                "Server operator (/op) permission is required to view or edit server configuration.")
+                                        .withStyle(ChatFormatting.RED));
+                        return;
+                    }
+                    openServerConfigScreen(player);
                 });
     }
 

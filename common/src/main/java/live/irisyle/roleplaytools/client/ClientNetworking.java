@@ -61,9 +61,17 @@ public final class ClientNetworking {
                         context.queue(
                                 () -> {
                                     Minecraft mc = Minecraft.getInstance();
+                                    net.minecraft.client.gui.screens.Screen parent =
+                                            mc.screen
+                                                            instanceof
+                                                            live.irisyle.roleplaytools.client.config
+                                                                    .RoleplayConfigScreen
+                                                                    existing
+                                                    ? existing.getParentScreen()
+                                                    : mc.screen;
                                     mc.setScreen(
                                             ConfigScreenFactory.createRemote(
-                                                    mc.screen, payload.configJson()));
+                                                    parent, payload.configJson()));
                                 }));
 
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register(player -> ClientCharacterNameCache.clear());

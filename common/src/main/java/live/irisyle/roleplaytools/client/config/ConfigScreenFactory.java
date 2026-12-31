@@ -1,19 +1,19 @@
 package live.irisyle.roleplaytools.client.config;
 
 import dev.architectury.networking.NetworkManager;
-import live.irisyle.roleplaytools.RoleplayToolsConstants;
 import live.irisyle.roleplaytools.config.ConfigManager;
 import live.irisyle.roleplaytools.config.RoleplayToolsConfig;
+import live.irisyle.roleplaytools.network.RequestConfigPayload;
 import live.irisyle.roleplaytools.network.SaveConfigPayload;
-import live.irisyle.roleplaytools.platform.PlatformBridge;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
- * Selects the richest available in-game configuration screen for the current modpack.
+ * Central config screen factory used by all config menu mods (Mod Menu, NeoForge Mods, Configured,
+ * Catalogue) and {@code /jrt config}.
  *
- * <p>Uses Cloth Config when installed (on both Fabric and NeoForge), and falls back to the full
- * 4-tab {@link RoleplayConfigScreen} when Cloth Config is absent or when editing live server config
- * remotely via {@code /jrt config}.
+ * <p>Always opens our custom 5-tab {@link RoleplayConfigScreen}. When connected to a multiplayer
+ * server, enforces operator ({@code /op}) permission and syncs live server config automatically.
  */
 public final class ConfigScreenFactory {
 
@@ -21,23 +21,32 @@ public final class ConfigScreenFactory {
         // Utility class
     }
 
-    /** Creates a local configuration screen that saves to disk and returns to {@code parent}. */
+    /**
+     * Opens the custom config screen from a config menu mod (Mod Menu, NeoForge Mods, etc.).
+     *
+     * <p>If currently connected to a multiplayer server: non-OP players see {@link
+     * OpRequiredConfigScreen}, while OP players automatically request and edit the live server
+     * config. On the title screen, edits the local config file.
+     */
     public static Screen create(Screen parent) {
-        if (isClothConfigLoaded()) {
-            try {
-                return ClothConfigScreenBuilder.create(parent);
-            } catch (LinkageError | RuntimeException ex) {
-                RoleplayToolsConstants.LOGGER.warn(
-                        "Cloth Config was detected but failed to build config screen; using built-in 4-tab UI.",
-                        ex);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.player != null) {
+            if (!mc.player.hasPermissions(2)) {
+                return new OpRequiredConfigScreen(parent);
+            }
+
+            // Connected as OP: request live server config so the screen populates with server state.
+            if (!mc.isLocalServer()) {
+                NetworkManager.sendToServer(new RequestConfigPayload());
+                return createRemote(parent, ConfigManager.toJson(ConfigManager.get()));
             }
         }
         return new RoleplayConfigScreen(parent);
     }
 
     /**
-     * Creates a live server configuration screen for OP admins using {@code /jrt config}. Saving
-     * sends {@link SaveConfigPayload} back to the multiplayer server.
+     * Creates a live server configuration screen for OP admins. Saving sends {@link
+     * SaveConfigPayload} back to the multiplayer server.
      */
     public static Screen createRemote(Screen parent, String configJson) {
         RoleplayToolsConfig serverCopy = ConfigManager.fromJson(configJson);
@@ -48,11 +57,5 @@ public final class ConfigScreenFactory {
                         NetworkManager.sendToServer(
                                 new SaveConfigPayload(ConfigManager.toJson(updated))),
                 true);
-    }
-
-    private static boolean isClothConfigLoaded() {
-        return PlatformBridge.isModLoaded("cloth-config")
-                || PlatformBridge.isModLoaded("cloth_config")
-                || PlatformBridge.isModLoaded("cloth-config2");
     }
 }
