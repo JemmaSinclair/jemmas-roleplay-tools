@@ -83,4 +83,27 @@ class NetworkingPayloadTest {
         RequestConfigPayload decodedReq = RequestConfigPayload.STREAM_CODEC.decode(reqBuf);
         assertEquals(RequestConfigPayload.TYPE, decodedReq.type());
     }
+
+    @Test
+    void anonymousStateSyncPayloadRoundTrips() {
+        UUID friend = UUID.randomUUID();
+        RoleplayToolsConfig.AnonymousConfig cfg = new RoleplayToolsConfig.AnonymousConfig();
+        cfg.enabled = true;
+        cfg.blockNametagsThroughBlocks = true;
+        cfg.hideNametagCompletely = true;
+        cfg.unknownDisplayName = "Stranger";
+
+        AnonymousStateSyncPayload original =
+                AnonymousStateSyncPayload.fullSnapshot(cfg, java.util.Set.of(friend));
+
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        AnonymousStateSyncPayload.STREAM_CODEC.encode(buf, original);
+        AnonymousStateSyncPayload decoded = AnonymousStateSyncPayload.STREAM_CODEC.decode(buf);
+
+        assertTrue(decoded.anonymousEnabled());
+        assertTrue(decoded.blockNametagsThroughBlocks());
+        assertTrue(decoded.hideNametagCompletely());
+        assertEquals("Stranger", decoded.unknownDisplayName());
+        assertTrue(decoded.knownPlayerIds().contains(friend));
+    }
 }

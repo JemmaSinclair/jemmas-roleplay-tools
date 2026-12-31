@@ -17,5 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multiplayer-only activation guard so the mod remains completely dormant in singleplayer worlds.
 - Per-world persistent character profiles (`/character name`, `/char`, `/setname`) with S2C nameplate synchronization and overhead display name mixin.
 - Forced modal join onboarding popup displaying configured server lore, character name input (informing players it appears in chat and above their head), and default command instructions.
-- Configurable chat formatting (`&` color codes and `{name}` / `{username}` / `{message}` placeholders), server-enforced local proximity chat, and toggleable `/me` and `/ooc` commands.
+- Configurable chat formatting (`&` color codes and `{name}` / `{username}` / `{message}` placeholders, Storybook default), server-enforced local proximity chat, and toggleable `/me` and `/ooc` commands.
+- Anonymous Characters (`???` or hidden nametags for unmet players), toggleable nametag occlusion through solid blocks, and `/meet <player>` with distance-sorted nearby suggestions and distance readouts.
+- `/jrt version` command with async GitHub Releases update checking.
 - JUnit 5 unit tests covering constants, multiplayer guards, configuration loading/JSON round-tripping, character name validation, chat formatting, and network payload codecs.
